@@ -49,16 +49,16 @@ export default function App() {
     loadTodos();
   }, []);
 
-  const handleAdd = async () => {
-    if (text.trim() === "") return;
-    try {
-      await addTodo(text.trim());
-      setText("");
-      setTodos((current) => current.filter((todo) => todo.id !== id));
-    } catch (error) {
-      Alert.alert("Error", "Could not save todo: " + error.message);
-    }
-  };
+const handleAdd = async () => {
+  if (text.trim() === "") return;
+  try {
+    await addTodo(text.trim());
+    setText("");
+    await loadTodos();
+  } catch (error) {
+    Alert.alert("Error", "Could not save todo: " + error.message);
+  }
+};
 
   // ---------- Delete (Lab 11: YOU complete this) ----------
 
@@ -72,7 +72,7 @@ export default function App() {
 const handleDelete = async (id) => {
   try {
     await deleteTodo(id);
-    await loadTodos();
+    setTodos((current) => current.filter((todo) => todo.id !== id));
   } catch (error) {
     Alert.alert("Error", "Could not delete todo: " + error.message);
   }
