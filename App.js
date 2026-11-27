@@ -54,7 +54,7 @@ export default function App() {
     try {
       await addTodo(text.trim());
       setText("");
-      await loadTodos();
+      setTodos((current) => current.filter((todo) => todo.id !== id));
     } catch (error) {
       Alert.alert("Error", "Could not save todo: " + error.message);
     }
@@ -69,15 +69,14 @@ export default function App() {
   // TODO 6 (do this last): Replace loadTodos() with a faster update that
   //   removes the todo from state without reading Firestore again:
   //     setTodos((current) => current.filter((todo) => todo.id !== id));
-  const handleDelete = async (id) => {
-    try {
-      // TODO 3a: YOUR CODE HERE
-
-      // TODO 3b (later replaced by TODO 6): YOUR CODE HERE
-    } catch (error) {
-      Alert.alert("Error", "Could not delete todo: " + error.message);
-    }
-  };
+const handleDelete = async (id) => {
+  try {
+    await deleteTodo(id);
+    await loadTodos();
+  } catch (error) {
+    Alert.alert("Error", "Could not delete todo: " + error.message);
+  }
+};
 
   // TODO 5: Ask before deleting.
   //   Write confirmDelete(item) that calls the provided helper:
@@ -85,8 +84,8 @@ export default function App() {
   //   Then, in the FlatList below, change onDelete so it calls
   //   confirmDelete(item) instead of handleDelete(item.id).
   const confirmDelete = (item) => {
-    // TODO 5: YOUR CODE HERE
-  };
+  confirmAction(`Delete "${item.title}"?`, () => handleDelete(item.id));
+};
 
   // ---------- Screen ----------
   return (
@@ -114,12 +113,10 @@ export default function App() {
           keyExtractor={(item) => item.id}
           renderItem={({ item }) => (
             <TodoItem
-              title={item.title}
-              completed={item.completed}
-              // TODO 4: Pass the delete function to the row:
-              //   onDelete={() => handleDelete(item.id)}
-              // (In TODO 5 you will change this to confirmDelete(item).)
-            />
+  title={item.title}
+  completed={item.completed}
+  onDelete={() => confirmDelete(item)}
+/>
           )}
           ListEmptyComponent={<Text style={styles.empty}>No todos yet</Text>}
         />
